@@ -34,8 +34,8 @@ app.get('/', (req, res) => {
 app.post('/chat', (req, res) => {
   const question = req.body.message;
 
-  // ⚠️ Python फाइलको नाम जाँच्नुहोस् — 'real_ai_cli.py' कि 'nepali_chatbot.py'?
-  const python = spawn('python3', ['real_ai_cli.py', question]);
+  
+const python = spawn('python3', ['real_ai.py', question]);
 
   let output = '';
   let errorOutput = '';
