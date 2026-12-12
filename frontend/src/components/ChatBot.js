@@ -4,6 +4,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Bot, User, Minimize2, Sparkles } from 'lucide-react';
 import axios from 'axios';
 
+const CHATBOT_API_URL = process.env.REACT_APP_CHATBOT_API_URL || (
+  process.env.NODE_ENV === 'development'
+    ? 'http://localhost:5002/chat'
+    : 'https://sworgadwari-mahaprabhu.onrender.com/chat'
+);
+
 // UI Components
 const ChatButton = styled(motion.button)`
   position: fixed;
@@ -203,7 +209,7 @@ function ChatBot() {
       setMessages(prev => [...prev, userMessage]);
       
       try {
-        const response = await axios.post('http://localhost:5002/chat', {
+        const response = await axios.post(CHATBOT_API_URL, {
           message: userCommand
         });
         const botMessage = { text: response.data.reply, isUser: false, time: new Date() };
@@ -236,7 +242,7 @@ function ChatBot() {
       let useFallback = false;
 
       try {
-        const response = await axios.post('http://localhost:5002/chat', {
+        const response = await axios.post(CHATBOT_API_URL, {
           message: userQuestion
         });
         aiResponse = response.data.reply;
@@ -281,7 +287,7 @@ function ChatBot() {
     } catch (error) {
       console.error('Error:', error);
       const errorMessage = {
-        text: " Sorry, I'm having trouble connecting. Please make sure the AI server is running: `python3 real_ai.py` in the backend folder. 🙏",
+        text: " Sorry, I'm having trouble connecting to the chatbot service. Please try again later. 🙏",
         isUser: false,
         time: new Date()
       };
