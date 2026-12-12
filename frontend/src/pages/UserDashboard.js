@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import toast, { Toaster } from 'react-hot-toast';
+import API_BASE_URL from '../api';
 
 const Container = styled.div`
   padding: 100px 5% 60px;
@@ -192,14 +193,14 @@ function UserDashboard() {
     
     try {
       // ✅ Hotel bookings - Email filter सहित
-      const hotelResponse = await axios.get('http://localhost:5003/api/hotel-bookings');
+      const hotelResponse = await axios.get(`${API_BASE_URL}/api/hotel-bookings`);
       const userHotelBookings = hotelResponse.data.data.filter(b => 
         b.email && b.email.toLowerCase() === email.toLowerCase()
       );
       setHotelBookings(userHotelBookings);
       
       // ✅ Puja bookings - Email filter सहित
-      const pujaResponse = await axios.get('http://localhost:5003/api/bookings');
+      const pujaResponse = await axios.get(`${API_BASE_URL}/api/bookings`);
       const userPujaBookings = pujaResponse.data.data.filter(b => 
         b.email && b.email.toLowerCase() === email.toLowerCase()
       );

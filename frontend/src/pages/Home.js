@@ -18,6 +18,7 @@ import BookingForm from '../components/BookingForm';
 import Contact from '../components/Contact';
 import GlobalStyles from '../styles/globalStyles';
 import TempleMap from '../components/TempleMap';
+import TouristAttractions from '../components/TouristAttractions';
 
 
 
@@ -40,6 +41,7 @@ function Home() {
       <Feedback />
       <EmergencyServices />
       <TempleMap />
+      <TouristAttractions />
       <Link to="/hotel-booking">
         <button style={{
           background: 'linear-gradient(135deg, #b8860b, #ffd700)',

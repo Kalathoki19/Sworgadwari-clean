@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { motion } from 'framer-motion';
 import axios from 'axios';
 import toast, { Toaster } from 'react-hot-toast';
+import API_BASE_URL from '../api';
 
 const PrasadContainer = styled.section`
   padding: 60px 5%;
@@ -162,7 +163,7 @@ function PrasadBooking() {
     setLoading(true);
     
     try {
-      const response = await axios.post('http://localhost:5001/api/prasad-booking', bookingData);
+      const response = await axios.post(`${API_BASE_URL}/api/prasad-booking`, bookingData);
       
       if (response.data.success) {
         toast.success(`✅ Prasad booking confirmed! Total: NPR ${getTotal()}`);

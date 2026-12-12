@@ -28,4 +28,10 @@ service environment on Render. The frontend uses the
 local chatbot URL during development and the deployed Render URL in production;
 set `REACT_APP_CHATBOT_API_URL` at build time to override either URL.
 
+## Frontend API URL
+
+The frontend uses `http://localhost:5003` for the Node.js API by default. To
+use a deployed backend, set `REACT_APP_API_URL` to its base URL (without `/api`)
+in the frontend environment before starting or building the frontend.
+
 ## 📂 Project Structure

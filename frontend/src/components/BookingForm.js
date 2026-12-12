@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { motion, AnimatePresence } from 'framer-motion';
 import axios from 'axios';
+import API_BASE_URL from '../api';
 import toast, { Toaster } from 'react-hot-toast';
 
 // Country codes data
@@ -373,7 +374,7 @@ function BookingForm() {
     };
     
     try {
-      const response = await axios.post('http://localhost:5001/api/bookings', bookingData);
+      const response = await axios.post(`${API_BASE_URL}/api/bookings`, bookingData);
       
       if (response.data.success) {
         setShowConfirmation(true);
@@ -404,7 +405,7 @@ function BookingForm() {
       if (error.response) {
         errorMsg = error.response.data?.error || error.response.data?.message || errorMsg;
       } else if (error.request) {
-        errorMsg = 'Cannot connect to server. Make sure backend is running on port 5001';
+        errorMsg = `Cannot connect to the backend at ${API_BASE_URL}. Make sure it is running and try again.`;
       }
       
       toast.error(` Booking failed: ${errorMsg}`);

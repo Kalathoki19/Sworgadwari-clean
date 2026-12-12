@@ -37,7 +37,16 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong!' });
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(` Server running on port ${PORT}`);
   console.log(` http://localhost:${PORT}`);
+});
+
+server.on('error', (error) => {
+  if (error.code === 'EADDRINUSE') {
+    console.error(`Port ${PORT} is already in use. Stop the other backend process or set a different PORT.`);
+    process.exit(1);
+  }
+
+  throw error;
 });

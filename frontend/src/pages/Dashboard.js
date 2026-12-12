@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import axios from 'axios';
+import API_BASE_URL from '../api';
 
 const DashboardContainer = styled.div`
   padding: 100px 5% 80px;
@@ -125,7 +126,7 @@ function Dashboard() {
 
   const fetchDashboardData = async () => {
     try {
-      const response = await axios.get('http://localhost:5001/api/bookings');
+      const response = await axios.get(`${API_BASE_URL}/api/bookings`);
       if (response.data.success) {
         const bookings = response.data.data;
         
