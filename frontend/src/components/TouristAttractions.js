@@ -232,7 +232,7 @@ const attractions = {
       phone: "+977 986-1234567",
       entryFee: "Free",
       bestTime: "Oct - March",
-      image: "https://images.unsplash.com/photo-1544979603-24da7a4fc632",
+      image: "https://scontent.fktm10-1.fna.fbcdn.net/v/t39.30808-6/927731801_2560076911064910_3700185551057197052_n.jpg?stp=dst-jpg_tt6&cstp=mx1024x1024&ctp=s1024x1024&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=ElolIkIOsUgQ7kNvwE0W1mq&_nc_oc=Adr0xaAgqivqPTnp4a5dZcCMMExf7IxbPC26IjtiOGUhZgCCoQJGi-3ARaSDbD-s69Us72nySIIf7Dyc52rzmdjF&_nc_zt=23&_nc_ht=scontent.fktm10-1.fna&_nc_gid=YuTxrFrNqLXzfAEC5TSU1A&_nc_ss=7b3a8&oh=00_AQU-KEWGhnaOq8oPr_Y7al2YV4Z0vX0WClipftAF6x0i5w&oe=6B23D00B",
       rating: 4.8,
       type: "temple"
     },

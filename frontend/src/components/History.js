@@ -234,10 +234,10 @@ function History() {
             <p>
               Sworgadwari Temple, located in the Pyuthan district of Nepal, is a sacred pilgrimage site 
               dedicated to Lord Shiva. Established over 100 years ago by the revered saint Swami 
-              Kripasharananda, this temple holds immense spiritual significance for devotees worldwide.
+              Guru Maharaj Narayan Gautam Khatri, this temple holds immense spiritual significance for devotees worldwide.
             </p>
             <p>
-              The temple complex is situated at an altitude of 2,100 meters, offering breathtaking 
+              The temple complex is situated at an altitude of 2,300 meters, offering breathtaking 
               views of the Himalayan range. It is believed that Swami HamshwNandw attained 
               mahasamadhi at this very location, making it a powerful spiritual vortex.
             </p>
@@ -245,6 +245,7 @@ function History() {
               Thousands of pilgrims visit during Maha Shivaratri and other holy occasions to seek 
               blessings and experience the divine energy that permeates this sacred ground.
             </p>
+            
           </TextContent>
 
           <StatsContainer
