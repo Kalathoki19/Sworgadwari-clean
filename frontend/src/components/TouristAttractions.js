@@ -373,14 +373,6 @@ function TouristAttractions() {
     }
   };
 
-  const getCategoryTitle = () => {
-    switch(activeCategory) {
-      case 'temples': return ' Temples & Shrines';
-      case 'natural': return ' Natural Sites & Lakes';
-      case 'cultural': return ' Cultural Heritage';
-      default: return ' Temples & Shrines';
-    }
-  };
 
   return (
     <>
