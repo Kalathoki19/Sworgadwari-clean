@@ -155,7 +155,7 @@ function PrasadBooking() {
     setLoading(true);
 
     try {
-      // १. बुकिङ सिर्जना गर्नुहोस् (यदि पहिले नै छैन भने)
+
       let bookingId = pendingBookingId;
       if (!bookingId) {
         const response = await axios.post(`${API_BASE_URL}/api/prasad-booking`, {
@@ -172,12 +172,12 @@ function PrasadBooking() {
         setPendingBookingId(bookingId);
       }
 
-      // २. Khalti भुक्तानी सुरु गर्नुहोस्
+
       const paymentResponse = await axios.post(`${API_BASE_URL}/api/khalti/initiate`, {
-        amount: getTotal() * 100, // ⚠️ पैसामा (NPR × 100)
+        amount: getTotal() * 100, // 
         purchase_order_id: bookingId,
         purchase_order_name: `Prasad Booking ${bookingId}`,
-        return_url: `${window.location.origin}/payment/callback`,
+       return_url: `${API_BASE_URL}/api/khalti/callback`,
         website_url: window.location.origin,
       });
 

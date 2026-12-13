@@ -8,6 +8,8 @@ import Footer from './components/Footer';
 import ChatBot from './components/ChatBot';
 import UserDashboard from './pages/UserDashboard';
 import PaymentReturn from './components/PaymentReturn';
+import PaymentSuccess from './pages/PaymentSuccess';
+import PaymentFailed from './pages/PaymentFailed';
 
 
 function ScrollToHash() {
@@ -45,6 +47,9 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/user-dashboard" element={<UserDashboard />} />
           <Route path="/payment/return" element={<PaymentReturn />} />
+          <Route path="/payment/success" element={<PaymentSuccess />} />
+<Route path="/payment/failed" element={<PaymentFailed />} />
+<Route path="/payment/callback" element={<PaymentSuccess />} />
         </Routes>
         <Footer />
         <ChatBot />
