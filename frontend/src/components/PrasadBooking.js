@@ -112,6 +112,7 @@ function PrasadBooking() {
     phone: ''
   });
   const [loading, setLoading] = useState(false);
+  const [pendingBookingId, setPendingBookingId] = useState(null);
 
   const addToCart = (item) => {
     setCart([...cart, item]);
@@ -140,49 +141,64 @@ function PrasadBooking() {
       toast.error('Please fill all user details');
       return false;
     }
-    
+
     if (!/^\S+@\S+\.\S+$/.test(userInfo.email)) {
       toast.error('Please enter valid email');
       return false;
     }
-    
+
     if (!/^[0-9]{10}$/.test(userInfo.phone.replace(/[^0-9]/g, ''))) {
       toast.error('Please enter valid phone number');
       return false;
     }
-    
-    const bookingData = {
-      userEmail: userInfo.email,
-      userName: userInfo.name,
-      userPhone: userInfo.phone,
-      items: cart,
-      totalAmount: getTotal(),
-      totalItems: cart.length
-    };
-    
+
     setLoading(true);
-    
+
     try {
-      const response = await axios.post(`${API_BASE_URL}/api/prasad-booking`, bookingData);
-      
-      if (response.data.success) {
-        toast.success(`✅ Prasad booking confirmed! Total: NPR ${getTotal()}`);
-        
-        // Clear cart and user info
-        setCart([]);
-        setUserInfo({ name: '', email: '', phone: '' });
-        
-        return true;
+      // १. बुकिङ सिर्जना गर्नुहोस् (यदि पहिले नै छैन भने)
+      let bookingId = pendingBookingId;
+      if (!bookingId) {
+        const response = await axios.post(`${API_BASE_URL}/api/prasad-booking`, {
+          userEmail: userInfo.email,
+          userName: userInfo.name,
+          userPhone: userInfo.phone,
+          items: cart,
+          totalAmount: getTotal(),
+        });
+        bookingId = response.data.data?._id;
+        if (!response.data.success || !bookingId) {
+          throw new Error(response.data.message || 'Could not create your prasad booking.');
+        }
+        setPendingBookingId(bookingId);
       }
+
+      // २. Khalti भुक्तानी सुरु गर्नुहोस्
+      const paymentResponse = await axios.post(`${API_BASE_URL}/api/khalti/initiate`, {
+        amount: getTotal() * 100, // ⚠️ पैसामा (NPR × 100)
+        purchase_order_id: bookingId,
+        purchase_order_name: `Prasad Booking ${bookingId}`,
+        return_url: `${window.location.origin}/payment/callback`,
+        website_url: window.location.origin,
+      });
+
+      if (!paymentResponse.data.payment_url) {
+        throw new Error('Could not start Khalti payment.');
+      }
+
+      window.location.assign(paymentResponse.data.payment_url);
+      return true;
     } catch (error) {
-      console.error('Booking error:', error);
-      toast.error('Failed to save: ' + (error.response?.data?.message || 'Server error'));
+      console.error('Prasad booking/payment error:', error);
+      const msg =
+        error.response?.data?.error ||
+        error.response?.data?.details?.detail ||
+        error.message ||
+        'Could not start payment.';
+      toast.error(msg);
       return false;
     } finally {
       setLoading(false);
     }
-    
-    return false;
   };
 
   const checkout = async () => {
@@ -190,7 +206,7 @@ function PrasadBooking() {
       toast.error('Please add items to cart');
       return;
     }
-    
+
     await saveToDatabase();
   };
 
@@ -208,7 +224,7 @@ function PrasadBooking() {
         <p style={{ textAlign: 'center', marginBottom: '2rem', color: '#666' }}>
           Order prasad items online for your visit
         </p>
-        
+
         {/* User Information Form */}
         <UserInfo>
           <h4 style={{ margin: '0 0 15px 0', color: '#b8860b' }}>📋 Your Information</h4>
@@ -240,7 +256,7 @@ function PrasadBooking() {
             required
           />
         </UserInfo>
-        
+
         {/* Prasad Items */}
         <div>
           {PrasadList.map(item => (
@@ -255,7 +271,7 @@ function PrasadBooking() {
             </PrasadItem>
           ))}
         </div>
-        
+
         {/* Cart Items */}
         {cart.length > 0 && (
           <div style={{ marginTop: '2rem' }}>
@@ -285,7 +301,7 @@ function PrasadBooking() {
             ))}
           </div>
         )}
-        
+
         {/* Total and Checkout */}
         {cart.length > 0 && (
           <Total>
@@ -303,11 +319,11 @@ function PrasadBooking() {
                 cursor: loading ? 'not-allowed' : 'pointer'
               }}
             >
-              {loading ? 'Saving...' : ' Confirm Booking'}
+              {loading ? 'Connecting to Khalti...' : pendingBookingId ? 'Retry Payment' : 'Continue to Khalti Payment'}
             </button>
           </Total>
         )}
-        
+
         <p style={{ textAlign: 'center', fontSize: '12px', color: '#999', marginTop: '20px' }}>
           Your prasad will be ready for pickup at the temple counter
         </p>

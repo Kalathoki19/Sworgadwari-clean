@@ -46,10 +46,13 @@ const ChatWindow = styled(motion.div)`
   overflow: hidden;
   z-index: 1000;
   @media (max-width: 768px) {
-    width: 90%;
-    right: 5%;
-    left: 5%;
-    height: 550px;
+    width: auto;
+    max-width: 100%;
+    right: 1rem;
+    left: 1rem;
+    bottom: 1rem;
+    height: min(600px, calc(100dvh - 2rem));
+    border-radius: 16px;
   }
 `;
 
@@ -79,6 +82,20 @@ const ChatHeader = styled.div`
     color: white;
     cursor: pointer;
   }
+
+  @media (max-width: 480px) {
+    padding: 12px;
+
+    h3 {
+      gap: 6px;
+      font-size: 0.95rem;
+      flex-wrap: wrap;
+    }
+
+    .ai-badge {
+      display: none;
+    }
+  }
 `;
 
 const MessagesArea = styled.div`
@@ -89,6 +106,11 @@ const MessagesArea = styled.div`
   flex-direction: column;
   gap: 15px;
   background: #f5f5f5;
+
+  @media (max-width: 480px) {
+    padding: 12px;
+    gap: 10px;
+  }
 `;
 
 const Message = styled.div`
@@ -106,7 +128,7 @@ const Message = styled.div`
     color: white;
   }
   .content {
-    max-width: 70%;
+    max-width: min(80%, 32rem);
     padding: 12px 16px;
     border-radius: 18px;
     background: ${props => props.isUser ? '#b8860b' : 'white'};
@@ -123,8 +145,10 @@ const InputArea = styled.div`
   border-top: 1px solid #eee;
   display: flex;
   gap: 10px;
+  min-width: 0;
   input {
     flex: 1;
+    min-width: 0;
     padding: 12px 15px;
     border: 2px solid #e0e0e0;
     border-radius: 25px;

@@ -7,6 +7,7 @@ dotenv.config();
 
 const prasadRoutes = require('./routes/prasad');
 const hotelRoutes = require('./routes/hotel'); 
+const paymentRoutes = require('./routes/payments');
 
 const app = express();
 const PORT = process.env.PORT || 5003;
@@ -27,6 +28,7 @@ const bookingRoutes = require('./routes/api');
 app.use('/api', bookingRoutes);
 app.use('/api', prasadRoutes);
 app.use('/api', hotelRoutes);  
+app.use('/api', paymentRoutes);
 
 app.get('/', (req, res) => {
   res.json({ message: 'Sworgadwari Temple API is running' });

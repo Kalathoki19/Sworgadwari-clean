@@ -32,7 +32,7 @@ const bookingSchema = new mongoose.Schema({
   },
   poojaType: {
     type: String,
-    enum: ['regular', 'vip', 'premium'],
+    enum: ['regular', 'vip', 'premium', 'elite'],
     default: 'regular'
   },
   accommodation: {
@@ -47,6 +47,28 @@ const bookingSchema = new mongoose.Schema({
   totalAmount: {
     type: Number,
     default: 0
+  },
+  bookingStatus: {
+    type: String,
+    enum: ['Pending', 'Confirmed', 'Completed', 'Cancelled'],
+    default: 'Pending'
+  },
+  paymentStatus: {
+    type: String,
+    enum: ['Pending', 'Paid', 'Failed'],
+    default: 'Pending'
+  },
+  paymentPidx: {
+    type: String,
+    default: null
+  },
+  purchaseOrderId: {
+    type: String,
+    default: null
+  },
+  paymentUrl: {
+    type: String,
+    default: null
   },
   status: {
     type: String,

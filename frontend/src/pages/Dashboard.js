@@ -23,7 +23,7 @@ const Title = styled.h1`
 
 const StatsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
   gap: 1.5rem;
   margin-bottom: 3rem;
 `;
@@ -64,6 +64,7 @@ const RecentBookings = styled.div`
   border-radius: 15px;
   padding: 1.5rem;
   box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  overflow: hidden;
   
   h2 {
     color: #333;
@@ -74,6 +75,7 @@ const RecentBookings = styled.div`
 
 const Table = styled.table`
   width: 100%;
+  min-width: 600px;
   border-collapse: collapse;
   
   th {

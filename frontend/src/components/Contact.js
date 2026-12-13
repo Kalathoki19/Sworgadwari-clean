@@ -9,7 +9,7 @@ function Contact() {
           Visit & Contact Us
         </h2>
         
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '2rem' }}>
           <div style={{ background: 'rgba(255,255,255,0.1)', padding: '2rem', borderRadius: '15px' }}>
             <h3> Address</h3>
             <p>Sworgadwari Temple<br />Pyuthan District<br />Lumbini Province, Nepal</p>

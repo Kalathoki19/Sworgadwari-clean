@@ -33,7 +33,7 @@ function Footer() {
         <HeartIcon /> for Divine Service
       </Text>
       <Text style={{ marginTop: '0.5rem', fontSize: '0.9rem' }}>
-        May peace and prosperity be with you 
+        May peace and prosperity be with you--Saradh
       </Text>
     </FooterContainer>
   );

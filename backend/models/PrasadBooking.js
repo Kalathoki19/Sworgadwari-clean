@@ -38,6 +38,18 @@ const prasadBookingSchema = new mongoose.Schema({
     enum: ['Pending', 'Paid', 'Failed'],
     default: 'Pending'
   },
+  paymentPidx: {
+    type: String,
+    default: null
+  },
+  purchaseOrderId: {
+    type: String,
+    default: null
+  },
+  paymentUrl: {
+    type: String,
+    default: null
+  },
   createdAt: {
     type: Date,
     default: Date.now

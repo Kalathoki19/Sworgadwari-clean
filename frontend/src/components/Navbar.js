@@ -288,9 +288,10 @@ const NavLinks = styled.div`
     position: fixed;
     top: 0;
     right: ${props => props.isOpen ? '0' : '-100%'};
-    width: 70%;
-    max-width: 260px;
+    width: min(85vw, 320px);
+    max-width: 100%;
     height: 100vh;
+    height: 100dvh;
     background: white;
     flex-direction: column;
     justify-content: flex-start;

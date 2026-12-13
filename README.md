@@ -34,4 +34,23 @@ The frontend uses `http://localhost:5003` for the Node.js API by default. To
 use a deployed backend, set `REACT_APP_API_URL` to its base URL (without `/api`)
 in the frontend environment before starting or building the frontend.
 
+## Khalti payments
+
+Both Digital Prasad and Divine Visit checkout use Khalti ePayment v2. Create a
+Khalti merchant account and add its **secret** key to `backend/.env`; never put
+the secret key in frontend code or commit it:
+
+```env
+KHALTI_SECRET_KEY=test_secret_key_from_khalti
+FRONTEND_URL=http://localhost:3000
+```
+
+Use the test secret key while developing, and replace it with the live secret
+key for production. In development the backend detects localhost's frontend
+port, including when CRA selects port 3001. In production, set `FRONTEND_URL`
+to the exact public frontend origin. The backend calculates the booking price
+itself, starts checkout with Khalti, and confirms the booking only after the
+backend verifies Khalti's payment lookup response. `KHALTI_API_BASE_URL` can
+optionally override Khalti's default ePayment v2 API base URL.
+
 ## 📂 Project Structure

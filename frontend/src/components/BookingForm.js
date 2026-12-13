@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import axios from 'axios';
 import API_BASE_URL from '../api';
 import toast, { Toaster } from 'react-hot-toast';
@@ -224,19 +224,6 @@ const ProgressBar = styled.div`
   z-index: 1000;
 `;
 
-const ConfirmationCard = styled(motion.div)`
-  background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
-  padding: 1rem;
-  border-radius: 10px;
-  margin-top: 1rem;
-  text-align: center;
-  
-  p {
-    color: #2e7d32;
-    margin: 0;
-  }
-`;
-
 function BookingForm() {
   const [formData, setFormData] = useState({
     name: '',
@@ -253,9 +240,9 @@ function BookingForm() {
   
   const [errors, setErrors] = useState({});
   const [, setLoading] = useState(false);
-  const [showConfirmation, setShowConfirmation] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [pendingBookingId, setPendingBookingId] = useState(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -357,8 +344,6 @@ function BookingForm() {
     setIsSubmitting(true);
     setLoading(true);
     
-    const totalAmount = calculatePrice();
-    
     const bookingData = {
       name: formData.name.trim(),
       email: formData.email.trim().toLowerCase(),
@@ -369,46 +354,36 @@ function BookingForm() {
       poojaType: formData.poojaType,
       accommodation: formData.accommodation,
       specialRequests: formData.specialRequests,
-      totalAmount: totalAmount,
       countryCode: formData.countryCode
     };
     
     try {
-      const response = await axios.post(`${API_BASE_URL}/api/bookings`, bookingData);
-      
-      if (response.data.success) {
-        setShowConfirmation(true);
-        toast.success(` Booking confirmed! Total: NPR ${totalAmount}`);
-        
-        setTimeout(() => {
-          setFormData({
-            name: '',
-            email: '',
-            countryCode: '+977',
-            phoneNumber: '',
-            date: '',
-            time: '',
-            numberOfPeople: 1,
-            poojaType: 'regular',
-            accommodation: 'no',
-            specialRequests: ''
-          });
-          setShowConfirmation(false);
-        }, 3000);
-      } else {
-        toast.error(' Booking failed: ' + (response.data.message || 'Unknown error'));
+      let bookingId = pendingBookingId;
+      if (!bookingId) {
+        const response = await axios.post(`${API_BASE_URL}/api/bookings`, bookingData);
+        bookingId = response.data.data?._id;
+        if (!response.data.success || !bookingId) {
+          throw new Error(response.data.message || 'Could not create your visit booking.');
+        }
+        setPendingBookingId(bookingId);
       }
+
+      const paymentResponse = await axios.post(`${API_BASE_URL}/api/payments/initiate`, {
+        type: 'visit',
+        bookingId
+      });
+      if (!paymentResponse.data.success || !paymentResponse.data.paymentUrl) {
+        throw new Error(paymentResponse.data.message || 'Could not start payment.');
+      }
+
+      window.location.assign(paymentResponse.data.paymentUrl);
     } catch (error) {
-      console.error('Booking error:', error);
-      let errorMsg = 'Server error. Please try again.';
-      
-      if (error.response) {
-        errorMsg = error.response.data?.error || error.response.data?.message || errorMsg;
-      } else if (error.request) {
-        errorMsg = `Cannot connect to the backend at ${API_BASE_URL}. Make sure it is running and try again.`;
-      }
-      
-      toast.error(` Booking failed: ${errorMsg}`);
+      console.error('Visit booking/payment error:', error);
+      const errorMsg = error.response?.data?.message ||
+        error.response?.data?.error ||
+        error.message ||
+        `Cannot connect to the backend at ${API_BASE_URL}.`;
+      toast.error(`Booking/payment failed: ${errorMsg}`);
     } finally {
       setLoading(false);
       setIsSubmitting(false);
@@ -576,25 +551,15 @@ function BookingForm() {
             <p> Pooja materials | ✓ Prasadam | ✓ Temple donation</p>
           </PriceDisplay>
           
-          <AnimatePresence>
-            {showConfirmation && (
-              <ConfirmationCard
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-              >
-                <p> Booking Confirmed! Check your email for details.</p>
-              </ConfirmationCard>
-            )}
-          </AnimatePresence>
-          
           <SubmitButton
             type="submit"
             disabled={isSubmitting}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
           >
-            {isSubmitting ? '⏳ Processing...' : ` Confirm & Pay NPR ${calculatePrice().toLocaleString()}`}
+            {isSubmitting ? '⏳ Processing...' : pendingBookingId
+              ? `Retry Payment - NPR ${calculatePrice().toLocaleString()}`
+              : `Continue to Payment - NPR ${calculatePrice().toLocaleString()}`}
           </SubmitButton>
           
           <p style={{ textAlign: 'center', fontSize: '0.75rem', color: '#999', marginTop: '1rem' }}>

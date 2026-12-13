@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
 const Booking = require('../models/Booking');
-const { sendPujaBookingEmail } = require('../services/emailService');
 
 // Helper function to calculate total
 function calculateTotal(data) {
@@ -10,6 +9,7 @@ function calculateTotal(data) {
   if (data.poojaType === 'regular') total = 500;
   else if (data.poojaType === 'vip') total = 2500;
   else if (data.poojaType === 'premium') total = 5500;
+  else if (data.poojaType === 'elite') total = 11000;
   
   if (data.numberOfPeople > 1) {
     total += (data.numberOfPeople - 1) * 300;
@@ -25,7 +25,7 @@ function calculateTotal(data) {
 // Create new booking with email
 router.post('/bookings', async (req, res) => {
   try {
-    console.log('Received booking data:', req.body);
+    console.log('Received visit booking request');
     
     const bookingData = {
       name: req.body.name,
@@ -37,25 +37,19 @@ router.post('/bookings', async (req, res) => {
       poojaType: req.body.poojaType || 'regular',
       accommodation: req.body.accommodation || 'no',
       specialRequests: req.body.specialRequests || '',
-      totalAmount: req.body.totalAmount || calculateTotal(req.body),
-      bookingStatus: 'Confirmed'
+      bookingStatus: 'Pending',
+      paymentStatus: 'Pending',
+      status: 'pending'
     };
+    bookingData.totalAmount = calculateTotal(bookingData);
     
     const booking = new Booking(bookingData);
     const savedBooking = await booking.save();
     
-    //  Send email confirmation
-    try {
-      await sendPujaBookingEmail(savedBooking);
-      console.log(` Puja confirmation email sent to: ${savedBooking.email}`);
-    } catch (emailError) {
-      console.error(' Email sending failed:', emailError.message);
-    }
-    
     res.status(201).json({ 
       success: true, 
       data: savedBooking, 
-      message: ' Booking successful! Check your email for confirmation.'
+      message: 'Booking created. Complete payment to confirm your visit.'
     });
   } catch (error) {
     console.error('❌ Booking error:', error);
@@ -79,9 +73,27 @@ router.get('/bookings', async (req, res) => {
 // Update booking status
 router.put('/bookings/:id', async (req, res) => {
   try {
+    const statusMap = {
+      pending: 'Pending',
+      confirmed: 'Confirmed',
+      cancelled: 'Cancelled'
+    };
+    const requestedStatus = req.body.status;
+    if (!statusMap[requestedStatus]) {
+      return res.status(400).json({ success: false, error: 'Invalid booking status' });
+    }
+
+    const existingBooking = await Booking.findById(req.params.id);
+    if (!existingBooking) {
+      return res.status(404).json({ success: false, error: 'Booking not found' });
+    }
+    if (requestedStatus === 'confirmed' && existingBooking.paymentStatus !== 'Paid') {
+      return res.status(409).json({ success: false, error: 'Booking cannot be confirmed until payment is verified' });
+    }
+
     const booking = await Booking.findByIdAndUpdate(
       req.params.id,
-      { bookingStatus: req.body.status },
+      { status: requestedStatus, bookingStatus: statusMap[requestedStatus] },
       { new: true, runValidators: true }
     );
     

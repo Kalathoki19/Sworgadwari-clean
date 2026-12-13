@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const { MongoClient, ObjectId } = require('mongodb');
 
 require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 
@@ -8,16 +9,40 @@ const API_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const MODEL = 'mistralai/mistral-7b-instruct:free';
 let currentMode = 'normal';
 
+// Khalti base URL — environment अनुसार
+const KHALTI_BASE_URL =
+  process.env.KHALTI_ENV === 'prod'
+    ? 'https://khalti.com/api/v2'
+    : 'https://dev.khalti.com/api/v2';
+
 // CORS: Vercel frontend र localhost दुवैलाई अनुमति
 app.use(cors({
   origin: ['https://sworgadwari-clean.vercel.app', 'http://localhost:3000']
 }));
 app.use(express.json());
 
+// ============================================
+// MongoDB जडान (cache सहित)
+// ============================================
+let db = null;
+async function connectDB() {
+  if (db) return db;
+  const client = new MongoClient(process.env.MONGODB_URI);
+  await client.connect();
+  db = client.db('sworgadwari');
+  return db;
+}
+
+// ============================================
+// Root route
+// ============================================
 app.get('/', (req, res) => {
   res.json({ message: 'Sworgadwari API is running!' });
 });
 
+// ============================================
+// च्याटबोट
+// ============================================
 app.post('/chat', async (req, res) => {
   const question = req.body?.message;
 
@@ -117,6 +142,143 @@ Answer in Nepali, respectfully and warmly. Begin with "🙏 श्री स्�
   }
 });
 
+// ============================================
+// प्रसाद बुकिङ सिर्जना
+// ============================================
+app.post('/api/prasad-booking', async (req, res) => {
+  try {
+    const { userEmail, userName, userPhone, items, totalAmount } = req.body;
+
+    if (!userEmail || !userName || !userPhone || !Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ success: false, message: 'Missing required fields.' });
+    }
+
+    const database = await connectDB();
+    const computedTotal = totalAmount || items.reduce((s, i) => s + i.price, 0);
+
+    const result = await database.collection('prasadbookings').insertOne({
+      userEmail,
+      userName,
+      userPhone,
+      items,
+      totalAmount: computedTotal,
+      status: 'pending',
+      createdAt: new Date(),
+    });
+
+    res.json({
+      success: true,
+      data: { _id: result.insertedId.toString() },
+      message: 'Prasad booking created.',
+    });
+  } catch (err) {
+    console.error('Prasad booking error:', err.message);
+    res.status(500).json({ success: false, message: 'Could not create booking.' });
+  }
+});
+
+// ============================================
+// Khalti भुक्तानी — initiate
+// ============================================
+app.post('/api/khalti/initiate', async (req, res) => {
+  const secretKey = process.env.KHALTI_SECRET_KEY;
+  if (!secretKey) {
+    return res.status(503).json({
+      error: 'KHALTI_SECRET_KEY is not configured on the backend.',
+    });
+  }
+
+  const { amount, purchase_order_id, purchase_order_name, return_url, website_url } = req.body;
+
+  // ⚠️ रकम कम्तीमा १००० पैसा (१० रुपैयाँ) हुनुपर्छ
+  if (!amount || Number(amount) < 1000) {
+    return res.status(400).json({
+      error: 'Amount must be at least 1000 paisa (Rs. 10).',
+    });
+  }
+
+  try {
+    const response = await fetch(`${KHALTI_BASE_URL}/epayment/initiate/`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Key ${secretKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        amount: Number(amount),
+        purchase_order_id,
+        purchase_order_name,
+        return_url: return_url || `${process.env.KHALTI_WEBSITE_URL}/payment/callback`,
+        website_url: website_url || process.env.KHALTI_WEBSITE_URL,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error('=== KHALTI INITIATE ERROR ===');
+      console.error('Status:', response.status);
+      console.error('Data:', JSON.stringify(data));
+      return res.status(response.status).json({
+        error: 'Khalti initiate failed',
+        details: data,
+      });
+    }
+
+    // data मा { pidx, payment_url } हुन्छ
+    res.json(data);
+  } catch (err) {
+    console.error('=== KHALTI INITIATE EXCEPTION ===');
+    console.error('Message:', err.message);
+    console.error('Stack:', err.stack);
+    res.status(502).json({ error: 'Could not connect to Khalti.' });
+  }
+});
+
+// ============================================
+// Khalti भुक्तानी — callback (पुष्टि)
+// ============================================
+app.get('/api/khalti/callback', async (req, res) => {
+  const secretKey = process.env.KHALTI_SECRET_KEY;
+  const { pidx } = req.query;
+
+  if (!pidx || !secretKey) {
+    return res.redirect(`${process.env.KHALTI_WEBSITE_URL}/payment/failed`);
+  }
+
+  try {
+    const response = await fetch(`${KHALTI_BASE_URL}/epayment/lookup/`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Key ${secretKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ pidx }),
+    });
+
+    const data = await response.json();
+
+    // ⚠️ status=Completed र रकम मिलेको जाँच गर्नुहोस्
+    if (data.status === 'Completed') {
+      // ✅ यहाँ अर्डरलाई भुक्तान भएको चिन्ह लगाउनुहोस्
+      const database = await connectDB();
+      await database.collection('prasadbookings').updateOne(
+        { _id: new ObjectId(data.purchase_order_id) },
+        { $set: { status: 'paid', pidx: data.pidx, transactionId: data.transaction_id, paidAt: new Date() } }
+      );
+      res.redirect(`${process.env.KHALTI_WEBSITE_URL}/payment/success`);
+    } else {
+      res.redirect(`${process.env.KHALTI_WEBSITE_URL}/payment/failed`);
+    }
+  } catch (err) {
+    console.error('Khalti lookup error:', err.message);
+    res.redirect(`${process.env.KHALTI_WEBSITE_URL}/payment/failed`);
+  }
+});
+
+// ============================================
+// सर्भर सुरु
+// ============================================
 if (require.main === module) {
   const PORT = process.env.PORT || 5002;
   app.listen(PORT, '0.0.0.0', () => console.log(`Server on ${PORT}`));

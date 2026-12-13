@@ -5,7 +5,7 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
-OPENROUTER_KEY = "YOUR_API_KEY_HERE"  # आफ्नो key हाल्नुहोस्
+OPENROUTER_KEY = "YOUR_API_KEY_HERE"  
 API_URL = "https://openrouter.ai/api/v1/chat/completions"
 
 # Mode: "normal" or "priest"
@@ -36,7 +36,7 @@ def chat():
     data = request.json
     question = data.get('message', '')
     
-    # ✅ Check for mode change command
+
     if question.lower() == '/priest':
         current_mode = "priest"
         return jsonify({"reply": "🙏 **Priest Mode Active** 🙏\n\nअब म पंडित भाषामा जवाफ दिनेछु। 'श्री स्वर्गद्वारी महाप्रभुको आशीर्वाद'। ॐ नमः शिवाय।\n\n**Normal mode** फर्कन '/normal' टाइप गर्नुहोस्। 🕉️"})
@@ -45,7 +45,7 @@ def chat():
         current_mode = "normal"
         return jsonify({"reply": "😊 **Normal Mode Active**\n\nI'll now respond as a regular friendly assistant. Type '/priest' to switch back to Pandit mode. 🙏"})
     
-    # ✅ Set system prompt based on mode
+
     if current_mode == "priest":
         system_prompt = get_priest_system_prompt()
     else:
@@ -70,7 +70,7 @@ def chat():
         result = response.json()
         ai_answer = result['choices'][0]['message']['content']
         
-        # Priest mode मा पूजाको शैली सुधार गर्ने
+
         if current_mode == "priest" and not ai_answer.startswith("🙏 श्री"):
             ai_answer = f"🙏 श्री स्वर्गद्वारी महाप्रभुको आशीर्वाद।\n\n{ai_answer}\n\n🕉️ जय स्वर्गद्वारी महाप्रभु! ॐ नमः शिवाय 🙏"
         
